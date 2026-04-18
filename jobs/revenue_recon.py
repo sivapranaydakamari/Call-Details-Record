@@ -1,0 +1,37 @@
+import sys
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import sum as _sum
+from utils import write_manifest
+import os
+
+def main():
+    if len(sys.argv) < 3:
+        print("Usage: revenue_recon.py <input_path> <run_id>")
+        sys.exit(1)
+
+    input_path = sys.argv[1]
+    run_id = sys.argv[2]
+    job_name = "revenue_reconciliation"
+    output_base_path = f"/output/{job_name}/{run_id}"
+
+    spark = SparkSession.builder \
+        .appName(job_name) \
+        .getOrCreate()
+
+    df = spark.read.csv(input_path, header=True, inferSchema=True)
+    input_count = df.count()
+
+    total_rev = df.select(_sum("charge_amount")).collect()[0][0]
+
+    result_df = spark.createDataFrame([(float(total_rev),)], ["total_revenue"])
+
+    output_count = 1
+
+    result_df.coalesce(1).write.csv(output_base_path, mode="overwrite", header=True)
+
+    write_manifest(job_name, run_id, input_path, output_base_path, input_count, output_count)
+
+    spark.stop()
+
+if __name__ == "__main__":
+    main()

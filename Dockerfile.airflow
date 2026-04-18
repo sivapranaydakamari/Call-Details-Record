@@ -1,0 +1,14 @@
+FROM apache/airflow:2.8.0
+
+USER root
+
+RUN apt-get update && \
+    apt-get install -y openjdk-17-jre-headless wget netcat-openbsd && \
+    wget https://archive.apache.org/dist/spark/spark-3.5.0/spark-3.5.0-bin-hadoop3.tgz && \
+    tar -xzf spark-3.5.0-bin-hadoop3.tgz -C /opt/ && \
+    rm spark-3.5.0-bin-hadoop3.tgz
+
+ENV SPARK_HOME=/opt/spark-3.5.0-bin-hadoop3
+ENV PATH=$PATH:$SPARK_HOME/bin
+
+USER airflow

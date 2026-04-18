@@ -1,0 +1,4 @@
+data/cdr_data.csv
+output/
+.git/
+.env

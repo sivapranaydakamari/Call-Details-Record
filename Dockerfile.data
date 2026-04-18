@@ -1,0 +1,9 @@
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY data/ /data/
+
+RUN chmod +x /data/generate_records.sh
+
+CMD ["/data/generate_records.sh"]
